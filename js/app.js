@@ -16,9 +16,10 @@ window.CC = window.CC || {};
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
     try {
-      const [market, mcw] = await Promise.all(["data/market-inputs.json", "data/mcw-benchmark.json"].map((u) => fetch(u).then((r) => r.json())));
+      const [market, mcw, industry] = await Promise.all(["data/market-inputs.json", "data/mcw-benchmark.json", "data/industry-benchmarks.json"].map((u) => fetch(u).then((r) => r.json())));
       state.market = market;
       state.mcw = mcw;
+      state.industry = industry;
     } catch (e) {
       setStatus("Could not load the built-in market and benchmark data (data/*.json). Open the app from its web address, not as a file.", true);
     }
@@ -81,6 +82,7 @@ window.CC = window.CC || {};
   function showTab(name) {
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== `tab-${name}`));
+    if (name === "benchmark" && state.model) CC.benchmark.render();   // picks up the latest forecast DCF
   }
 
   function renderAll() {
@@ -89,6 +91,7 @@ window.CC = window.CC || {};
     renderWc();
     CC.forecastView.reset();
     CC.forecastView.render();
+    CC.benchmark.render();
     renderChecks();
   }
 

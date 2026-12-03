@@ -1,0 +1,105 @@
+{
+  "_about": "Industry and Mister Car Wash benchmark facts for the Benchmark tab. Public or reference-file data only; no client figures.",
+  "items": {
+    "mcw_locations": {
+      "value": 527,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.6, MCW earnings summary 3Q2025: total car wash locations"
+    },
+    "mcw_members": {
+      "value": 2200000,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.6: UWC (Unlimited Wash Club) membership count 2.2M, 3Q2025"
+    },
+    "mcw_net_new_members": {
+      "value": 117000,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.6: net new UWC members year over year, 3Q2025"
+    },
+    "mcw_ev_ebitda_2024a": {
+      "value": 9.7,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.5, TEV/EBITDA 2024A (not lease-adjusted), S&P CapIQ through 12/30/2025"
+    },
+    "mcw_ev_ebitda_2025e": {
+      "value": 7.7,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.5, TEV/EBITDA 2025E (not lease-adjusted)"
+    },
+    "auto_services_ev_ebitda_2025e": {
+      "value": 10.8,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.5, Auto Services Index TEV/EBITDA 2025E (BOYD, DRVN, VVV, MNRO)"
+    },
+    "historical_ev_ebitda_low": {
+      "value": 4.0,
+      "source_type": "file",
+      "source": "Car_Wash_MA_Report_2024.pdf (Car Wash Advisory), p.20: car washes historically traded at 4-6x EV/EBITDA including real estate"
+    },
+    "historical_ev_ebitda_high": {
+      "value": 6.0,
+      "source_type": "file",
+      "source": "Car_Wash_MA_Report_2024.pdf (Car Wash Advisory), p.20"
+    },
+    "mcw_take_private": {
+      "value": {
+        "price_per_share": 7.0,
+        "ev_billion": 3.1
+      },
+      "source_type": "web",
+      "source": "Leonard Green & Partners take-private, announced 2026-02-17, completed 2026-05-19 (Latham & Watkins, Simpson Thacher, Pulse 2.0 reports)",
+      "url": "https://www.lw.com/en/news/latham-watkins-advises-mister-car-wash-in-completed-take-private-acquisition"
+    },
+    "industry_member_sss_growth": {
+      "value": 0.1,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.7: same-store member revenue growth 3Q2025 (Rinsed, 3,000+ private sites)"
+    },
+    "industry_retail_sss_growth": {
+      "value": -0.03,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.7: same-store retail revenue growth 3Q2025 (Rinsed)"
+    },
+    "member_ltv_36m": {
+      "value": 444,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.8: 36-month lifetime value of a member (Rinsed)"
+    },
+    "retail_ltv_36m": {
+      "value": 64,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.8: 36-month lifetime value of a repeat retail customer (Rinsed)"
+    },
+    "conversion_by_members": {
+      "value": [
+        {
+          "band": "< 2,000 members",
+          "max": 2000,
+          "rate": 0.024
+        },
+        {
+          "band": "2,000-4,000 members",
+          "max": 4000,
+          "rate": 0.1
+        },
+        {
+          "band": "> 4,000 members",
+          "max": null,
+          "rate": 0.111
+        }
+      ],
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.8: retail-to-member conversion rate by active members per site (Rinsed)"
+    },
+    "monthly_churn_voluntary": {
+      "value": 0.047,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.8: average monthly voluntary churn 3Q2025 (Rinsed)"
+    },
+    "monthly_churn_card": {
+      "value": 0.029,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.8: average monthly credit-card churn 3Q2025 (Rinsed)"
+    }
+  }
+}
