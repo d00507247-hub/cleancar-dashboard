@@ -57,6 +57,7 @@ window.CC = window.CC || {};
       state.model = model;
       state.inputs = defaultInputs(model);
       state.credit = defaultCredit(model);
+      state.apDays = null;   // adjusted-payables input starts empty for each workbook
       const failed = model.checks.filter((c) => !c.ok).length;
       setStatus(`Loaded ${fileName}: ${model.site}, ${model.fy[0]} vs ${model.fy[1]}.` +
         (failed ? ` ${failed} data check(s) need attention, see Data Checks.` : " All data checks pass."), failed > 0);
@@ -401,17 +402,34 @@ window.CC = window.CC || {};
         </table>
         <p class="note">Year-end balances. MCW uses ${m.year}, its latest year that reports cost of revenue. "Cash impact" is the one-time change in cash if the site's ${fy[1]} days matched MCW's: positive frees cash, negative would use it.</p>
         <ul class="findings">
-          ${negAP.length ? `<li><strong>Accounts payable is negative</strong> (${negAP.map((i) => `${fmt.usd(s[i].ap)} at ${model.bs.dates[i]}`).join("; ")}), so DPO is negative and inflates the cash conversion cycle. A debit balance in payables usually means vendor prepayments, credits or an allocation effect rather than real supplier credit; it should be checked in the general ledger detail before acting on it.</li>` : ""}
+          ${negAP.length ? `<li><strong>Accounts payable is negative</strong> (${negAP.map((i) => `${fmt.usd(s[i].ap)} at ${model.bs.dates[i]}`).join("; ")}), so DPO is negative and inflates the cash conversion cycle. In the general ledger detail (hidden Data_BS tab), the site's own payables are a normal amount owed, but the allocated share of the overhead pool's payables is a larger debit, which suggests bills are recorded at the store and payments at the corporate location. Use "Adjusted payables" below to see the cycle with a realistic DPO.</li>` : ""}
           <li><strong>Receivables are small</strong> because wash customers pay at the time of sale. Measured against fleet sales only (the site's only credit sales, ${fmt.usd(v.creditSales)}), receivables equal <strong>${days(v.dsoCredit)} days</strong> of credit sales, versus ${days(s[0].dsoCredit)} days in ${fy[0]}.</li>
           <li><strong>Inventory is ${days(v.dio)} days of cost of sales vs. ${days(m.dio)} for MCW.</strong> Matching MCW would free about ${fmt.usd(Math.max(gap.dio, 0))} of cash. Inventory includes site supplies, not just chemicals.</li>
           <li><strong>Membership prepayments</strong> equal ${days(v.deferredDays)} days of revenue (${fmt.usd(v.deferred)}), a source of interest-free funding that grows with the member base.</li>
         </ul>
       </div>
 
+      <div class="card" id="ap-adjust">
+        <h3>Adjusted payables</h3>
+        <p class="note">The reported payables balance depends on how corporate balances are allocated to the site. Enter a payables period you consider realistic (for example, the company-wide DPO from CleanCar's consolidated statements) to see the cycle on that basis. Nothing you type is saved or sent anywhere.</p>
+        <table class="inputs"><tbody><tr>
+          <td class="in-label">Days payables outstanding to use</td>
+          <td class="in-field"><input type="number" step="any" min="0" id="ap-days" value="${state.apDays == null ? "" : state.apDays}" placeholder="e.g. 30"><span>days</span></td>
+        </tr></tbody></table>
+        <div id="ap-adjust-result"></div>
+      </div>
+
       <div class="grid2">
         <div class="card"><h3>Days by component</h3><div class="chart-box"><canvas id="ch-wc"></canvas></div></div>
         <div class="card" id="credit-card"></div>
       </div>`;
+
+    $("#ap-days").addEventListener("input", (e) => {
+      const n = parseFloat(e.target.value);
+      state.apDays = isFinite(n) ? n : null;
+      updateApAdjust(v, m, gap);
+    });
+    updateApAdjust(v, m, gap);
 
     chart("ch-wc", {
       type: "bar",
@@ -430,6 +448,31 @@ window.CC = window.CC || {};
       },
     });
     renderCredit();
+  }
+
+  // Cash conversion cycle using a user-entered DPO instead of the reported payables.
+  function updateApAdjust(v, m, gap) {
+    const el = $("#ap-adjust-result");
+    if (state.apDays == null) { el.innerHTML = `<p class="note">Enter a number of days to see the adjusted view.</p>`; return; }
+    const fy = state.model.fy;
+    const d = state.apDays;
+    const apAdj = (d / 365) * v.cogs;
+    const cccAdj = v.dio + v.dso - d;
+    const dpoGapCash = ((m.dpo - d) / 365) * v.cogs;
+    const total = gap.dso + gap.dio + dpoGapCash;
+    const days = (x) => fmt.num(x, 1);
+    el.innerHTML = `
+      <table class="fin">
+        <thead><tr><th></th><th>As reported</th><th>Adjusted</th><th>MCW ${m.year}</th></tr></thead>
+        <tbody>
+          <tr><td>Accounts payable (${fy[1]} year end)</td><td>${fmt.usd(v.ap)}</td><td>${fmt.usd(apAdj)}</td><td></td></tr>
+          <tr><td>Days payables outstanding</td><td>${days(v.dpo)}</td><td>${days(d)}</td><td>${days(m.dpo)}</td></tr>
+          <tr class="subtotal"><td>Cash conversion cycle</td><td>${days(v.ccc)}</td><td>${days(cccAdj)}</td><td>${days(m.ccc)}</td></tr>
+          <tr><td>Cash freed by matching MCW's DPO</td><td>${fmt.usd(gap.dpo)}</td><td>${fmt.usd(dpoGapCash)}</td><td></td></tr>
+          <tr><td>Cash freed by matching MCW on all three</td><td>${fmt.usd(gap.dso + gap.dio + gap.dpo)}</td><td>${fmt.usd(total)}</td><td></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Adjusted payables = ${days(d)} days × ${fy[1]} cost of sales ÷ 365. Receivables and inventory are unchanged.</p>`;
   }
 
   function renderCredit() {
