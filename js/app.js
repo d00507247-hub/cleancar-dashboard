@@ -90,7 +90,7 @@ window.CC = window.CC || {};
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== `tab-${name}`));
     if (name === "benchmark" && state.model) CC.benchmark.render();   // picks up the latest forecast DCF
-    if ((name === "overview" || name === "recs") && state.model) CC.recs.render();   // picks up assumption changes made in other tabs
+    if (name === "recs" && state.model) CC.recs.render();   // picks up assumption changes made in other tabs
   }
 
   function renderAll() {
@@ -154,7 +154,6 @@ window.CC = window.CC || {};
     ];
 
     $("#tab-overview").innerHTML = `
-      <div class="card recs" id="recs"></div>
       <div class="kpis">
         ${kpi(`Revenue ${fy[c]}`, fmt.usdShort(rev[c]), `${fmt.change(rev[p], rev[c])} vs ${fy[p]}`, tone(rev[p], rev[c]))}
         ${kpi("Avg. unlimited members", fmt.num(mem[c]), `${fmt.change(mem[p], mem[c])} vs ${fy[p]}`, tone(mem[p], mem[c]))}

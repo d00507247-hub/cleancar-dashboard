@@ -1,4 +1,4 @@
-// Recommendations: a full tab with supporting metrics, plus a short summary on Overview.
+// Recommendations tab: each recommendation with its dollar impact and supporting metrics.
 //
 // Everything is calculated live from the uploaded workbook and the current
 // assumptions on the other tabs, so the code holds no client figures and next
@@ -157,7 +157,7 @@ CC.recs = (function () {
       }
     }
 
-    // One-line thesis for the top of both views.
+    // One-line thesis for the top of the tab.
     const growth = is.unlimitedPasses[1] / is.unlimitedPasses[0] - 1;
     const thesis = y1
       ? `Members ${growth >= 0 ? "grew" : "fell"} ${fmt.pct(Math.abs(growth))} last year, and ${nextFy} EBITDA is forecast at ${fmt.usdShort(y1.ebitda)}, ` +
@@ -169,22 +169,7 @@ CC.recs = (function () {
   // ---------- views ----------
   function render() {
     if (!CC.ui.state.model) return;
-    const r = compute();
-    renderSummary(r);
-    renderTab(r);
-  }
-
-  // Overview: thesis, the list of titles, and a button to the full tab.
-  function renderSummary(r) {
-    const el = $("#recs");
-    if (!el) return;
-    el.innerHTML = `
-      <div class="recs-head">
-        <div><h3>Recommendations</h3><p class="recs-thesis">${r.thesis}</p></div>
-        <button class="btn-primary" id="recs-open">See recommendations and supporting figures →</button>
-      </div>
-      ${r.items.length ? `<ol class="recs-short">${r.items.map((it) => `<li><strong>${it.title}</strong> <span class="recs-impact">${it.impact}</span></li>`).join("")}</ol>` : ""}`;
-    $("#recs-open").addEventListener("click", () => CC.ui.showTab("recs"));
+    renderTab(compute());
   }
 
   function renderTab(r) {

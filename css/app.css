@@ -169,13 +169,7 @@ tr.subtotal td { font-weight: 700; background: #fafbfc; }
 /* recommendations */
 .recs { border-left: 4px solid var(--brand); }
 .recs h3 { margin-bottom: 0.2rem; }
-.recs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 .recs-thesis { margin: 0.2rem 0 0.4rem; font-size: 0.95rem; font-weight: 600; }
-.recs-short { margin: 0.4rem 0 0; padding-left: 1.3rem; font-size: 0.9rem; line-height: 1.6; }
-.recs-impact { color: var(--muted); }
-.recs-impact::before { content: "· "; }
-.btn-primary { padding: 0.55rem 1rem; font: inherit; font-weight: 600; color: #fff; background: var(--brand); border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-.btn-primary:hover { background: #094a8a; }
 .recs-table td { vertical-align: top; }
 .recs-table td:nth-child(2), .recs-table td:nth-child(3), .recs-table td:nth-child(5),
 .recs-table th:nth-child(2), .recs-table th:nth-child(3), .recs-table th:nth-child(5) { text-align: left; }
