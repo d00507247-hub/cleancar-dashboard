@@ -16,10 +16,11 @@ window.CC = window.CC || {};
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
     try {
-      const res = await fetch("data/market-inputs.json");
-      state.market = await res.json();
+      const [market, mcw] = await Promise.all(["data/market-inputs.json", "data/mcw-benchmark.json"].map((u) => fetch(u).then((r) => r.json())));
+      state.market = market;
+      state.mcw = mcw;
     } catch (e) {
-      setStatus("Could not load the built-in market inputs (data/market-inputs.json). Open the app from its web address, not as a file.", true);
+      setStatus("Could not load the built-in market and benchmark data (data/*.json). Open the app from its web address, not as a file.", true);
     }
     wireUpload();
     wireTabs();
@@ -54,6 +55,7 @@ window.CC = window.CC || {};
       const model = CC.parser.parse(arrayBuffer, fileName);
       state.model = model;
       state.inputs = defaultInputs(model);
+      state.credit = defaultCredit(model);
       const failed = model.checks.filter((c) => !c.ok).length;
       setStatus(`Loaded ${fileName}: ${model.site}, ${model.fy[0]} vs ${model.fy[1]}.` +
         (failed ? ` ${failed} data check(s) need attention, see Data Checks.` : " All data checks pass."), failed > 0);
@@ -84,7 +86,15 @@ window.CC = window.CC || {};
   function renderAll() {
     renderOverview();
     renderWacc();
+    renderWc();
     renderChecks();
+  }
+
+  // Current WACC and site tax rate from the Cost of Capital tab (used by other tabs).
+  function currentWacc() {
+    const x = state.inputs;
+    const ready = x && Object.values(x).every((v) => v != null);
+    return ready ? CC.wacc.compute(x).wacc : null;
   }
 
   // ---------- shared bits ----------
@@ -262,6 +272,7 @@ window.CC = window.CC || {};
     if (missing.length) {
       $("#wacc-result").innerHTML = `<p class="error">Missing input(s): ${missing.join(", ")}.</p>`;
       $("#wacc-sens").innerHTML = "";
+      updateCredit();
       return;
     }
     const r = CC.wacc.compute(x);
@@ -299,6 +310,173 @@ window.CC = window.CC || {};
         }).join("")}</tr>`).join("")}</tbody>
       </table>
       <p class="note">Betas: 1.12 (TradingView 1-year), ${x.betaL} (base), 1.47 (Danelfin). MRPs: Damodaran's other Dec 1, 2026 measures (3.97% trailing cash yield, 6.08% 10-year average cash flow yield).</p>`;
+    updateCredit();   // the credit-policy carrying cost uses WACC
+  }
+
+  // ---------- working capital ----------
+  const CREDIT_PRESETS = {
+    tighten: { label: "Tighten fleet terms to net 30 (card on file)", apply: (c) => ({ sales1: c.sales0, dso1: 30, bad1: c.bad0, disc: 0, discTaken: 0 }) },
+    discount: { label: "Offer 2/10, net 30 to speed payment", apply: (c) => ({ sales1: c.sales0, dso1: 0.5 * 10 + 0.5 * 30, bad1: c.bad0, disc: 0.02, discTaken: 0.5 }) },
+    grow: { label: "Win fleet accounts with net 45 terms", apply: (c) => ({ sales1: c.sales0 * 1.25, dso1: 45, bad1: 0.01, disc: 0, discTaken: 0 }) },
+  };
+
+  function defaultCredit(model) {
+    const r = CC.wc.siteRatios(model, 1);
+    const base = {
+      preset: "tighten",
+      sales0: r.creditSales,
+      dso0: r.dsoCredit != null ? r.dsoCredit : 30,
+      v: r.cogs / r.sales,
+      bad0: 0,
+    };
+    return { ...base, ...CREDIT_PRESETS.tighten.apply(base) };
+  }
+
+  const CREDIT_FIELDS = [
+    { key: "sales0", label: "Current credit (fleet) sales", unit: "usd", group: "now" },
+    { key: "dso0", label: "Current days to collect", unit: "days", group: "now" },
+    { key: "bad0", label: "Current bad debts (% of credit sales)", unit: "pct", group: "now" },
+    { key: "sales1", label: "Proposed credit sales", unit: "usd", group: "new" },
+    { key: "dso1", label: "Proposed days to collect", unit: "days", group: "new" },
+    { key: "bad1", label: "Proposed bad debts (% of credit sales)", unit: "pct", group: "new" },
+    { key: "disc", label: "Cash discount offered", unit: "pct", group: "new" },
+    { key: "discTaken", label: "Share of customers taking it", unit: "pct", group: "new" },
+    { key: "v", label: "Variable cost ratio", unit: "pct", group: "both" },
+  ];
+
+  function renderWc() {
+    const model = state.model;
+    const { fy } = model;
+    if (!state.mcw) { $("#tab-wc").innerHTML = `<div class="card error">Benchmark data didn't load.</div>`; return; }
+    const s = [CC.wc.siteRatios(model, 0), CC.wc.siteRatios(model, 1)];
+    const m = CC.wc.mcwRatios(state.mcw);
+    const gap = CC.wc.benchmarkGaps(s[1], m);
+    const days = (v) => (v == null || !isFinite(v) ? "n/a" : fmt.num(v, 1));
+    const cash = (v) => `<span class="${v > 0 ? "gap-frees" : "gap-uses"}">${v > 0 ? "frees " : "uses "}${fmt.usd(Math.abs(v))}</span>`;
+    const row = (label, key, gapVal, help) => `
+      <tr><td>${label}<div class="row-help">${help}</div></td>
+      <td>${days(s[0][key])}</td><td>${days(s[1][key])}</td><td>${days(m[key])}</td>
+      <td>${days(s[1][key] - m[key])}</td><td>${gapVal == null ? "" : cash(gapVal)}</td></tr>`;
+    const totalGap = gap.dso + gap.dio + gap.dpo;
+    const negAP = s.map((r, i) => (r.ap < 0 ? i : -1)).filter((i) => i >= 0);
+    const v = s[1];
+
+    $("#tab-wc").innerHTML = `
+      <div class="kpis">
+        ${kpi(`Cash conversion cycle ${fy[1]}`, `${days(v.ccc)} days`, `MCW ${m.year}: ${days(m.ccc)} days`, v.ccc <= m.ccc ? "up" : "down")}
+        ${kpi("Days sales outstanding", `${days(v.dso)} days`, `MCW: ${days(m.dso)} days`, v.dso <= m.dso ? "up" : "down")}
+        ${kpi("Days inventory outstanding", `${days(v.dio)} days`, `MCW: ${days(m.dio)} days`, v.dio <= m.dio ? "up" : "down")}
+        ${kpi("Days payables outstanding", `${days(v.dpo)} days`, `MCW: ${days(m.dpo)} days`, v.dpo >= m.dpo ? "up" : "down")}
+        ${kpi("Customer prepayments", `${days(v.deferredDays)} days`, `MCW: ${days(m.deferredDays)} days of revenue`, v.deferredDays >= m.deferredDays ? "up" : "down")}
+      </div>
+
+      <div class="card">
+        <h3>Working capital days vs. Mister Car Wash</h3>
+        <table class="fin wc">
+          <thead><tr><th></th><th>${fy[0]}</th><th>${fy[1]}</th><th>MCW ${m.year}</th><th>Gap (days)</th><th>Cash impact of matching MCW</th></tr></thead>
+          <tbody>
+            ${row("Days sales outstanding (DSO)", "dso", gap.dso, "Receivables ÷ revenue × 365")}
+            ${row("Days inventory outstanding (DIO)", "dio", gap.dio, "Inventory & site supplies ÷ cost of sales × 365")}
+            ${row("Days payables outstanding (DPO)", "dpo", gap.dpo, "Accounts payable ÷ cost of sales × 365")}
+            <tr class="subtotal"><td>Cash conversion cycle (DIO + DSO − DPO)</td><td>${days(s[0].ccc)}</td><td>${days(v.ccc)}</td><td>${days(m.ccc)}</td><td>${days(v.ccc - m.ccc)}</td><td>${cash(totalGap)}</td></tr>
+            ${negAP.length ? `<tr><td>CCC with negative payables set to 0 days</td><td>${days(s[0].cccFloored)}</td><td>${days(v.cccFloored)}</td><td>${days(m.ccc)}</td><td>${days(v.cccFloored - m.ccc)}</td><td></td></tr>` : ""}
+            <tr><td>Customer prepayments (deferred revenue days)<div class="row-help">Deferred revenue ÷ revenue × 365; prepaid memberships and washbooks fund the business</div></td>
+              <td>${days(s[0].deferredDays)}</td><td>${days(v.deferredDays)}</td><td>${days(m.deferredDays)}</td><td>${days(v.deferredDays - m.deferredDays)}</td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="note">Year-end balances. MCW uses ${m.year}, its latest year that reports cost of revenue. "Cash impact" is the one-time change in cash if the site's ${fy[1]} days matched MCW's: positive frees cash, negative would use it.</p>
+        <ul class="findings">
+          ${negAP.length ? `<li><strong>Accounts payable is negative</strong> (${negAP.map((i) => `${fmt.usd(s[i].ap)} at ${model.bs.dates[i]}`).join("; ")}), so DPO is negative and inflates the cash conversion cycle. A debit balance in payables usually means vendor prepayments, credits or an allocation effect rather than real supplier credit; it should be checked in the general ledger detail before acting on it.</li>` : ""}
+          <li><strong>Receivables are small</strong> because wash customers pay at the time of sale. Measured against fleet sales only (the site's only credit sales, ${fmt.usd(v.creditSales)}), receivables equal <strong>${days(v.dsoCredit)} days</strong> of credit sales, versus ${days(s[0].dsoCredit)} days in ${fy[0]}.</li>
+          <li><strong>Inventory is ${days(v.dio)} days of cost of sales vs. ${days(m.dio)} for MCW.</strong> Matching MCW would free about ${fmt.usd(Math.max(gap.dio, 0))} of cash. Inventory includes site supplies, not just chemicals.</li>
+          <li><strong>Membership prepayments</strong> equal ${days(v.deferredDays)} days of revenue (${fmt.usd(v.deferred)}), a source of interest-free funding that grows with the member base.</li>
+        </ul>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><h3>Days by component</h3><div class="chart-box"><canvas id="ch-wc"></canvas></div></div>
+        <div class="card" id="credit-card"></div>
+      </div>`;
+
+    chart("ch-wc", {
+      type: "bar",
+      data: {
+        labels: ["DSO", "DIO", "DPO", "CCC"],
+        datasets: [
+          { label: fy[0], data: [s[0].dso, s[0].dio, s[0].dpo, s[0].ccc], backgroundColor: COLORS.py },
+          { label: fy[1], data: [v.dso, v.dio, v.dpo, v.ccc], backgroundColor: COLORS.cy },
+          { label: `MCW ${m.year}`, data: [m.dso, m.dio, m.dpo, m.ccc], backgroundColor: COLORS.accent },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: { y: { title: { display: true, text: "Days" }, grid: { color: COLORS.grid } }, x: { grid: { display: false } } },
+      },
+    });
+    renderCredit();
+  }
+
+  function renderCredit() {
+    const c = state.credit;
+    const shown = (f) => (c[f.key] == null ? "" : f.unit === "pct" ? +(c[f.key] * 100).toFixed(3) : +c[f.key].toFixed(f.unit === "usd" ? 0 : 1));
+    const field = (f) => `
+      <tr><td class="in-label">${f.label}</td>
+      <td class="in-field">${f.unit === "usd" ? "<span>$</span>" : ""}<input type="number" step="any" data-ckey="${f.key}" data-unit="${f.unit}" value="${shown(f)}">${f.unit === "pct" ? "<span>%</span>" : f.unit === "days" ? "<span>days</span>" : ""}</td></tr>`;
+    $("#credit-card").innerHTML = `
+      <h3>Credit policy: fleet accounts</h3>
+      <p class="note">Fleet accounts are the site's only sales on credit. Pick a scenario or edit the assumptions. Current sales, days to collect and the variable cost ratio come from the workbook; the scenario values are illustrative team assumptions.</p>
+      <div class="presets">${Object.entries(CREDIT_PRESETS).map(([k, p]) =>
+        `<button class="btn-secondary ${c.preset === k ? "active" : ""}" data-preset="${k}">${p.label}</button>`).join("")}</div>
+      <table class="inputs credit-inputs"><tbody>
+        <tr><th colspan="2">Now</th></tr>${CREDIT_FIELDS.filter((f) => f.group === "now").map(field).join("")}
+        <tr><th colspan="2">Proposed</th></tr>${CREDIT_FIELDS.filter((f) => f.group === "new").map(field).join("")}
+        <tr><th colspan="2">Both</th></tr>${CREDIT_FIELDS.filter((f) => f.group === "both").map(field).join("")}
+      </tbody></table>
+      <div id="credit-result"></div>`;
+    document.querySelectorAll("#credit-card [data-preset]").forEach((b) => b.addEventListener("click", () => {
+      Object.assign(c, CREDIT_PRESETS[b.dataset.preset].apply(c), { preset: b.dataset.preset });
+      renderCredit();
+    }));
+    document.querySelectorAll("#credit-card input[data-ckey]").forEach((el) => el.addEventListener("input", () => {
+      const n = parseFloat(el.value);
+      c[el.dataset.ckey] = isFinite(n) ? (el.dataset.unit === "pct" ? n / 100 : n) : null;
+      c.preset = null;
+      document.querySelectorAll("#credit-card [data-preset]").forEach((b) => b.classList.remove("active"));
+      updateCredit();
+    }));
+    updateCredit();
+  }
+
+  function updateCredit() {
+    const el = $("#credit-result");
+    if (!el) return;
+    const c = state.credit;
+    const k = currentWacc();
+    const tax = state.inputs && state.inputs.siteTax;
+    const missing = CREDIT_FIELDS.filter((f) => c[f.key] == null).map((f) => f.label);
+    if (k == null || tax == null || missing.length) {
+      el.innerHTML = `<p class="error">${missing.length ? `Missing: ${missing.join(", ")}.` : "Complete the Cost of Capital inputs first; the carrying cost uses WACC."}</p>`;
+      return;
+    }
+    const r = CC.wc.creditPolicy({ ...c, k, tax });
+    const line = (label, a, b, d, cls = "") => `<tr class="${cls}"><td>${label}</td><td>${fmt.usd(a)}</td><td>${fmt.usd(b)}</td><td>${fmt.usd(d)}</td></tr>`;
+    el.innerHTML = `
+      <table class="fin">
+        <thead><tr><th></th><th>Now</th><th>Proposed</th><th>Change</th></tr></thead>
+        <tbody>
+          ${line("Credit sales", r.now.sales, r.prop.sales, r.delta.sales)}
+          ${line("Receivables (sales × days ÷ 365)", r.now.ar, r.prop.ar, r.delta.ar)}
+          ${line("Investment in receivables (at variable cost)", r.now.investment, r.prop.investment, r.delta.investment)}
+          ${line("Contribution margin", r.now.contribution, r.prop.contribution, r.delta.contribution)}
+          ${line(`− Carrying cost (at WACC ${fmt.pct(k, 2)})`, r.now.carrying, r.prop.carrying, r.delta.carrying)}
+          ${line("− Bad debts", r.now.badDebts, r.prop.badDebts, r.delta.badDebts)}
+          ${line("− Discounts", r.now.discounts, r.prop.discounts, r.delta.discounts)}
+          <tr class="subtotal"><td>Change in pre-tax profit</td><td></td><td></td><td>${fmt.usd(r.pretax)}</td></tr>
+          <tr class="subtotal"><td>Change in after-tax profit (tax ${fmt.pct(tax)})</td><td></td><td></td><td>${fmt.usd(r.aftertax)}</td></tr>
+        </tbody>
+      </table>
+      <p class="verdict ${r.aftertax >= 0 ? "good" : "bad"}">${r.aftertax >= 0 ? "Adopt" : "Reject"}: the proposal ${r.aftertax >= 0 ? "adds" : "costs"} ${fmt.usd(Math.abs(r.aftertax))} a year after tax and ${r.delta.ar <= 0 ? "frees" : "ties up"} ${fmt.usd(Math.abs(r.delta.ar))} in receivables.</p>`;
   }
 
   // ---------- data checks ----------

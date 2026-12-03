@@ -112,3 +112,23 @@ tr.subtotal td { font-weight: 700; background: #fafbfc; }
 .sens tbody th { text-align: left; }
 
 .footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 1rem 1.5rem 2rem; }
+
+/* the hidden attribute must win over display rules like .tabs { display: flex } */
+[hidden] { display: none !important; }
+
+/* working capital */
+.row-help { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.wc td:first-child { max-width: 22rem; }
+.gap-frees { color: var(--good); font-weight: 600; }
+.gap-uses { color: var(--bad); font-weight: 600; }
+.findings { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; line-height: 1.5; }
+.findings li { margin-bottom: 0.4rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.presets .btn-secondary { margin-top: 0; font-size: 0.82rem; }
+.presets .btn-secondary.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.credit-inputs th { text-align: left; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; padding-top: 0.7rem; }
+.credit-inputs .in-label { width: auto; font-weight: 400; }
+.credit-inputs .in-field { width: 11em; }
+.verdict { margin: 0.75rem 0 0; padding: 0.6rem 0.8rem; border-radius: 6px; font-weight: 600; }
+.verdict.good { background: #e9f6ee; color: var(--good); }
+.verdict.bad { background: #fdecea; color: var(--bad); }

@@ -1,0 +1,181 @@
+{
+  "_about": "Mister Car Wash (MCW) public financials used as the benchmark. $ millions. Public company data, not client data.",
+  "source": "MCW Financials and Ratios.xlsx (project benchmark file), sheet Annual_IncomeStatement_MCW",
+  "notes": [
+    "The source file's column headers were exported as dates (12/25/2026 ... 12/21/2026); the values are fiscal years 2025 back to 2021, matched on reported revenue.",
+    "Cost of revenue is blank for FY2025 and FY2021, so ratios that need it (DIO, DPO) use FY2024, the latest complete year.",
+    "Deferred revenue is 'Current Deferred Liabilities' (prepaid memberships and washbooks).",
+    "MCW was taken private by Leonard Green & Partners on 2026-05-19; FY2025 is its last full year as a public filer."
+  ],
+  "years": [
+    "FY2025",
+    "FY2024",
+    "FY2023",
+    "FY2022",
+    "FY2021"
+  ],
+  "ratioYear": "FY2024",
+  "data": {
+    "revenue": [
+      1051.73,
+      994.73,
+      927.07,
+      876.51,
+      758.36
+    ],
+    "costOfRevenue": [
+      null,
+      290.71,
+      279.38,
+      268.47,
+      null
+    ],
+    "operatingIncome": [
+      200.2,
+      178.93,
+      178.15,
+      187.72,
+      -4.51
+    ],
+    "interestExpense": [
+      58.88,
+      79.49,
+      75.1,
+      41.9,
+      39.42
+    ],
+    "pretaxIncome": [
+      140.84,
+      102.67,
+      103.04,
+      145.82,
+      -47.14
+    ],
+    "taxProvision": [
+      37.76,
+      32.43,
+      22.91,
+      32.92,
+      -25.09
+    ],
+    "netIncome": [
+      103.08,
+      70.24,
+      80.13,
+      112.9,
+      -22.05
+    ],
+    "cash": [
+      28.45,
+      67.46,
+      19.05,
+      65.15,
+      19.74
+    ],
+    "accountsReceivable": [
+      0.64,
+      0.79,
+      6.3,
+      3.94,
+      1.09
+    ],
+    "inventory": [
+      5.49,
+      5.73,
+      8.95,
+      9.17,
+      6.33
+    ],
+    "prepaids": [
+      9.62,
+      11.59,
+      11.88,
+      12.62,
+      8.77
+    ],
+    "currentAssets": [
+      59.68,
+      99.09,
+      60.89,
+      106.14,
+      58.84
+    ],
+    "netPPE": [
+      1856.69,
+      1739.5,
+      1558.67,
+      1337.56,
+      1190.98
+    ],
+    "accumulatedDepreciation": [
+      -385.44,
+      -322.68,
+      -270.71,
+      -223.29,
+      -175.02
+    ],
+    "totalAssets": [
+      3173.14,
+      3101.8,
+      2881.54,
+      2686.23,
+      2448.1
+    ],
+    "accountsPayable": [
+      27.82,
+      30.02,
+      33.64,
+      25.65,
+      27.35
+    ],
+    "accruedExpenses": [
+      66.61,
+      66.28,
+      58.51,
+      58.41,
+      37.16
+    ],
+    "deferredRevenue": [
+      35.9,
+      33.96,
+      32.69,
+      29.4,
+      27.82
+    ],
+    "currentLiabilities": [
+      184.85,
+      186.97,
+      169.56,
+      154.49,
+      130.23
+    ],
+    "currentDebtAndLeases": [
+      54.5,
+      56.71,
+      44.73,
+      41.04,
+      37.9
+    ],
+    "longTermDebtAndLeases": [
+      1715.61,
+      1812.97,
+      1720.87,
+      1670.38,
+      1629.25
+    ],
+    "totalLiabilities": [
+      2040.13,
+      2103.44,
+      1966.5,
+      1885.1,
+      1790.95
+    ],
+    "equity": [
+      1133.01,
+      998.35,
+      915.04,
+      801.13,
+      657.15
+    ]
+  }
+}
