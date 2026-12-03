@@ -68,7 +68,13 @@ window.CC = window.CC || {};
       return model;
     } catch (e) {
       console.error(e);
-      setStatus(`Couldn't read this workbook: ${e.message}`, true);
+      // Clear any earlier workbook so its numbers can't be mistaken for this file's.
+      state.model = null;
+      $("#tabs").hidden = true;
+      document.querySelectorAll(".tab").forEach((s) => { s.hidden = true; });
+      $("#upload").classList.remove("compact");
+      $("#site-subtitle").textContent = "Upload a site workbook to begin";
+      setStatus(`Couldn't read ${fileName}: ${e.message}`, true);
       return null;
     }
   };
@@ -495,7 +501,7 @@ window.CC = window.CC || {};
     const pill = $("#checks-pill");
     pill.textContent = failed ? `${failed} ✗` : "✓";
     pill.className = `pill ${failed ? "bad" : "good"}`;
-    const val = (c, v) => (c.unit === "$" ? fmt.usd(v, 2) : fmt.num(v, 2));
+    const val = (c, v) => (c.unit === "$" ? fmt.usd(v, 2) : fmt.num(v, Number.isInteger(v) ? 0 : 2));
     $("#tab-checks").innerHTML = `
       <div class="card">
         <h3>Workbook tie-out checks</h3>

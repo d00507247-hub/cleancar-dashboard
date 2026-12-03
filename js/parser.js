@@ -223,9 +223,50 @@ CC.parser = (function () {
     return months;
   }
 
+  // ---------- subtotal checks ----------
+  // Walks the income statement like an outline: a label with no amounts opens a
+  // group, account lines add to the open group, and "Total - <label>" closes it.
+  // Each closed total must equal the sum of its lines (including nested totals).
+  // Computed lines without an account number (Gross Profit, Net Income...) are
+  // checked separately in runChecks, so they are skipped here.
+  function subtotalChecks(is) {
+    const results = [];                    // { label, period, sum, reported }
+    const stack = [];                      // open groups: { key, sum: [py, cy] }
+    const addTo = (node, vals) => vals.forEach((v, p) => { node.sum[p] += v || 0; });
+    for (const line of is.lines) {
+      const hasVals = line.values.some((v) => v != null);
+      if (/^total - /i.test(line.label)) {
+        const key = norm(line.label.slice(8));
+        const at = stack.map((n) => n.key).lastIndexOf(key);
+        if (at < 0) continue;
+        while (stack.length - 1 > at) {     // groups that never got a total roll into their parent
+          const open = stack.pop();
+          addTo(stack[stack.length - 1], open.sum);
+        }
+        const node = stack.pop();
+        [0, 1].forEach((p) => results.push({ label: line.label, period: p, sum: node.sum[p], reported: line.values[p] || 0 }));
+        if (stack.length) addTo(stack[stack.length - 1], line.values);
+      } else if (!hasVals) {
+        stack.push({ key: norm(line.label), sum: [0, 0] });
+      } else if (line.code && stack.length) {
+        addTo(stack[stack.length - 1], line.values);
+      }
+    }
+    return results;
+  }
+
   // ---------- tie-out checks ----------
   function runChecks(is, bs, months) {
     const checks = [];
+    const subs = subtotalChecks(is);
+    for (const p of [PY, CY]) {
+      const mine = subs.filter((s) => s.period === p);
+      const bad = mine.filter((s) => Math.abs(s.sum - s.reported) > 1.0);
+      checks.push({ name: `Every income statement subtotal equals the sum of its lines (${mine.length} subtotals)`,
+        period: is.periods[p].label, ok: bad.length === 0, a: mine.length - bad.length, b: mine.length, diff: bad.length ? -bad.length : 0, unit: "count" });
+      bad.forEach((s) => checks.push({ name: `${s.label}: lines add up to the subtotal`, period: is.periods[p].label,
+        ok: false, a: s.sum, b: s.reported, diff: s.sum - s.reported, unit: "$" }));
+    }
     const tol = 1.0;   // dollars
     const add = (name, a, b, period, unit = "$") => {
       const ok = a != null && b != null && Math.abs(a - b) <= (unit === "$" ? tol : 0.5);
@@ -258,8 +299,24 @@ CC.parser = (function () {
   }
 
   // ---------- entry point ----------
+  // A workbook written by a script (not saved in Excel) can contain formulas with
+  // no calculated results. Those cells would read as blank, so stop with a clear message.
+  function assertFormulaResults(wb, sheetName) {
+    const ws = wb.Sheets[sheetName];
+    let formulas = 0, missing = 0;
+    for (const [addr, c] of Object.entries(ws)) {
+      if (addr[0] === "!" || !c.f) continue;
+      formulas++;
+      if (c.t === "z" || c.v == null) missing++;
+    }
+    if (formulas > 0 && missing / formulas > 0.5) {
+      throw new Error(`the "${sheetName}" tab has ${missing} formulas with no saved results, so its numbers would read as blank. ` +
+        "Open the workbook in Excel or Google Sheets, save it, and upload it again.");
+    }
+  }
+
   function parse(arrayBuffer, fileName) {
-    const wb = XLSX.read(arrayBuffer, { type: "array", cellDates: true });
+    const wb = XLSX.read(arrayBuffer, { type: "array", cellDates: true, sheetStubs: true });
     const warnings = [];
     const warn = (m) => warnings.push(m);
     const isSheet = findSheet(wb, "Income Statement");
@@ -267,6 +324,7 @@ CC.parser = (function () {
     const mSheet = findSheet(wb, "Car Counts & Passes", "Car Counts");
     const missing = [!isSheet && "Income Statement", !bsSheet && "Balance Sheet", !mSheet && "Car Counts & Passes"].filter(Boolean);
     if (missing.length) throw new Error(`This workbook is missing the tab(s): ${missing.join(", ")}. Found: ${wb.SheetNames.join(", ")}.`);
+    [isSheet, bsSheet, mSheet].forEach((s) => assertFormulaResults(wb, s.name));
 
     const is = parseIncomeStatement(isSheet, warn);
     const bs = parseBalanceSheet(bsSheet, warn);
