@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Privacy guard: the page may only load files from its own site and may not send data anywhere else. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'self'">
+  <title>CleanCar Site Financial Dashboard</title>
+  <meta name="theme-color" content="#0b5cab">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" class="brand-icon">
+      <div>
+        <h1>CleanCar Site Financial Dashboard</h1>
+        <p class="subtitle" id="site-subtitle">Upload a site workbook to begin</p>
+      </div>
+    </div>
+    <div class="privacy-badge" title="The workbook is read by this browser tab. Nothing is uploaded to a server or an AI service.">
+      <span class="lock">&#128274;</span> Your file stays on this device
+    </div>
+  </header>
+
+  <main>
+    <section id="upload" class="upload">
+      <label for="file-input" class="dropzone" id="dropzone">
+        <strong>Drop the site workbook here</strong>
+        <span>or click to choose an .xlsx file</span>
+        <span class="hint">Expected tabs: Income Statement, Balance Sheet, Car Counts &amp; Passes</span>
+      </label>
+      <input type="file" id="file-input" accept=".xlsx,.xlsm" hidden>
+      <p id="upload-status" class="status" role="status"></p>
+    </section>
+
+    <nav class="tabs" id="tabs" hidden>
+      <button data-tab="overview" class="active">Overview</button>
+      <button data-tab="wacc">Cost of Capital</button>
+      <button data-tab="forecast">5-Year Forecast</button>
+      <button data-tab="wc">Working Capital</button>
+      <button data-tab="benchmark">Benchmark vs. MCW</button>
+      <button data-tab="checks">Data Checks <span id="checks-pill" class="pill"></span></button>
+    </nav>
+
+    <section id="tab-overview" class="tab" hidden></section>
+    <section id="tab-wacc" class="tab" hidden></section>
+    <section id="tab-forecast" class="tab" hidden>
+      <div class="card placeholder">The membership-driven 5-year forecast is being built next.</div>
+    </section>
+    <section id="tab-wc" class="tab" hidden>
+      <div class="card placeholder">Working capital analysis (DSO, DIO, DPO, cash conversion cycle) is coming.</div>
+    </section>
+    <section id="tab-benchmark" class="tab" hidden>
+      <div class="card placeholder">Benchmark against Mister Car Wash is coming.</div>
+    </section>
+    <section id="tab-checks" class="tab" hidden></section>
+  </main>
+
+  <footer class="footer">
+    Built by Aidan Kunert, Britten Hager, Johnny Holloway and Matt Anderson · FIN 4150, Utah Tech University<br>
+    Unaudited management information for classroom analysis. Processing happens in your browser; close the tab to clear the data.
+  </footer>
+
+  <script src="vendor/xlsx.full.min.js" defer></script>
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="js/format.js" defer></script>
+  <script src="js/parser.js" defer></script>
+  <script src="js/wacc.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

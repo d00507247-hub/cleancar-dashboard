@@ -1,0 +1,11 @@
+# Client workbooks are confidential: never commit them to this public repo.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+
+.DS_Store
+.env
+
+# Local tooling (preview server config)
+.claude/

@@ -1,0 +1,75 @@
+{
+  "_about": "Market and benchmark inputs for the Cost of Capital tab. Every value lists where it came from. 'file' = one of the project workbooks/PDFs; 'web' = looked up online on the date shown. Values are defaults the app shows as editable inputs. No figures from the confidential client workbook are stored here; the site's cost of debt is calculated in the browser from the uploaded file.",
+  "as_of": "2026-12-02",
+  "inputs": {
+    "risk_free_rate": {
+      "value": 0.0506,
+      "source_type": "web",
+      "source": "FRED series DGS10, 10-Year Treasury Constant Maturity, Federal Reserve Bank of St. Louis",
+      "url": "https://fred.stlouisfed.org/series/DGS10",
+      "observation_date": "2026-12-01",
+      "note": "10-year matches a 5-year forecast plus terminal value. Alternatives on the same date: 20-year 5.46% (DGS20), 3-month 4.32% (DGS3MO)."
+    },
+    "market_risk_premium": {
+      "value": 0.0462,
+      "source_type": "web",
+      "source": "Aswath Damodaran, NYU Stern, implied ERP (trailing 12-month, adjusted payout)",
+      "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm",
+      "observation_date": "2026-12-01",
+      "note": "Other measures on the same page: 3.97% (T12M cash yield), 6.08% (avg CF yield, 10 yrs), 3.58% (net cash yield), 3.55% (normalized). Damodaran used a 4.96% T-bond rate."
+    },
+    "comp_levered_beta": {
+      "value": 1.29,
+      "source_type": "web",
+      "source": "StockAnalysis.com, Mister Car Wash (MCW) statistics, Beta (5Y)",
+      "url": "https://stockanalysis.com/stocks/mcw/statistics/",
+      "observation_date": "2026-05-18 (last trade before delisting)",
+      "note": "MCW was taken private by Leonard Green & Partners on 2026-05-19 at $7.00/share, so no current beta exists; this is the final published 5-year beta. Other sources found: TradingView 1-year beta 1.12."
+    },
+    "comp_market_cap_musd": {
+      "value": 1800.0,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.5, MCW public equity table",
+      "note": "Same table lists total enterprise value $3.6B. StockAnalysis showed $2.34B at the 2026-05-18 last trade (deal price)."
+    },
+    "comp_total_debt_musd": {
+      "value": 1770.11,
+      "source_type": "file",
+      "source": "MCW Financials and Ratios.xlsx, latest year (FY2025): Current Debt And Capital Lease Obligation + Long Term Debt And Capital Lease Obligation",
+      "note": "Includes lease obligations. The file's column headers show dates (12/25/2026...) but the values are FY2025 back to FY2021."
+    },
+    "comp_tax_rate": {
+      "value": 0.2681,
+      "source_type": "file",
+      "source": "MCW Financials and Ratios.xlsx, FY2025: Tax Provision / Pretax Income (37.76 / 140.84)",
+      "note": "Used only to unlever MCW's beta (Hamada uses the comparable company's own rate)."
+    },
+    "site_tax_rate": {
+      "value": 0.2452,
+      "source_type": "web",
+      "source": "C-corporation-equivalent marginal rate: 21% federal corporate (IRC \u00a711) + Utah 4.45% flat rate for 2026 (S.B. 60), with state tax deductible federally: 21% + 4.45% x (1 - 21%)",
+      "url": "https://taxnews.ey.com/news/2026-0913-utah-law-lowers-state-income-tax-rate-retroactive-to-january-1-2026",
+      "observation_date": "2026-12-02",
+      "note": "Team decision (2026-12-02). CleanCar is a pass-through LLC with essentially no entity-level income tax, so a C-corporation-equivalent rate stands in. Used to relever beta and for the after-tax cost of debt. The app also shows the 0% case as an upper bound, since tax savings are deferred while the business is losing money. Utah sources: EY tax news 2026-04-21; KPMG TWIST 2026-03-30; le.utah.gov SB0060 enrolled."
+    },
+    "target_capital_structure": {
+      "value": {
+        "debt_weight": 0.4958,
+        "equity_weight": 0.5042
+      },
+      "source_type": "file",
+      "source": "Derived from MCW market cap (Raymond James) and MCW debt (MCW file)",
+      "note": "The site's book equity is negative, so book weights can't be used; the comparable's market weights serve as the target structure. The app shows the site's book equity from the uploaded workbook."
+    }
+  },
+  "expected_outputs": {
+    "_about": "Computed from the inputs above (none of which come from the client workbook). The app should reproduce these within rounding. The site's pre-tax cost of debt, and therefore WACC, is calculated in the browser from the uploaded workbook.",
+    "comp_debt_to_equity": 0.9834,
+    "unlevered_beta": 0.7501,
+    "relevered_beta": 1.3069,
+    "cost_of_equity": 0.111
+  },
+  "open_questions": [
+    "Use MCW's market weights as the target structure, or a different target the team chooses?"
+  ]
+}
