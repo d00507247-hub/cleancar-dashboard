@@ -132,3 +132,28 @@ tr.subtotal td { font-weight: 700; background: #fafbfc; }
 .verdict { margin: 0.75rem 0 0; padding: 0.6rem 0.8rem; border-radius: 6px; font-weight: 600; }
 .verdict.good { background: #e9f6ee; color: var(--good); }
 .verdict.bad { background: #fdecea; color: var(--bad); }
+
+/* forecast */
+.assumptions summary { display: flex; align-items: baseline; gap: 0.75rem; cursor: pointer; list-style: none; }
+.assumptions summary::-webkit-details-marker { display: none; }
+.assumptions summary h3 { margin: 0; }
+.assumptions summary h3::before { content: "▸ "; color: var(--muted); }
+.assumptions[open] summary h3::before { content: "▾ "; }
+.assume-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+.assume-group h4 { margin: 0.75rem 0 0.25rem; font-size: 0.85rem; color: var(--brand); }
+.assume-group .in-label { width: auto; font-weight: 600; font-size: 0.85rem; }
+.assume-group .src-note { font-weight: 400; font-style: normal; color: var(--muted); font-size: 0.75rem; }
+.assume-group .in-field { width: 9em; }
+.per-year { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+.per-year label { display: flex; flex-direction: column; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.per-year label span { white-space: nowrap; font-weight: 400; }
+.per-year input { width: 5em; padding: 0.3rem 0.4rem; font: inherit; font-size: 0.85rem; text-align: right; border: 1px solid #c5cfdb; border-radius: 6px; margin-right: 0.15rem; }
+.src-tag.assumption { background: #f1e8fb; color: #6a3fa0; }
+.src-tag.workbook { background: var(--brand-soft); color: var(--brand); }
+.src-tag.linked { background: #e9f6ee; color: var(--good); }
+.fc { font-size: 0.82rem; }
+.fc th.actual, .fc td.actual { background: #f3f5f8; color: var(--muted); }
+.fc tr.section td { text-align: left; font-weight: 700; color: var(--brand); background: none; padding-top: 0.8rem; font-size: 0.78rem; text-transform: uppercase; }
+.fc tr.plug td { background: #fff4e5; font-weight: 600; }
+.fc tr.check-row td { color: var(--good); font-size: 0.78rem; }
+.valuation { max-width: 560px; margin-top: 1rem; }

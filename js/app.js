@@ -87,6 +87,8 @@ window.CC = window.CC || {};
     renderOverview();
     renderWacc();
     renderWc();
+    CC.forecastView.reset();
+    CC.forecastView.render();
     renderChecks();
   }
 
@@ -96,6 +98,9 @@ window.CC = window.CC || {};
     const ready = x && Object.values(x).every((v) => v != null);
     return ready ? CC.wacc.compute(x).wacc : null;
   }
+
+  // Shared helpers for tabs that live in their own files (forecastView.js).
+  CC.ui = { state, chart: (id, cfg) => chart(id, cfg), kpi: (...a) => kpi(...a), currentWacc, COLORS };
 
   // ---------- shared bits ----------
   function chart(id, config) {
@@ -311,6 +316,7 @@ window.CC = window.CC || {};
       </table>
       <p class="note">Betas: 1.12 (TradingView 1-year), ${x.betaL} (base), 1.47 (Danelfin). MRPs: Damodaran's other Dec 1, 2026 measures (3.97% trailing cash yield, 6.08% 10-year average cash flow yield).</p>`;
     updateCredit();   // the credit-policy carrying cost uses WACC
+    if (CC.forecastView) CC.forecastView.update();   // the forecast's DCF and interest use WACC inputs
   }
 
   // ---------- working capital ----------

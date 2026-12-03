@@ -60,6 +60,20 @@
       "source_type": "file",
       "source": "Derived from MCW market cap (Raymond James) and MCW debt (MCW file)",
       "note": "The site's book equity is negative, so book weights can't be used; the comparable's market weights serve as the target structure. The app shows the site's book equity from the uploaded workbook."
+    },
+    "cpi_inflation": {
+      "value": 0.027,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.10, 'CPI vs Wage Growth' chart, Overall CPI (latest point, Nov 2025, y/y)",
+      "observation_date": "2025-11",
+      "note": "Used as the default growth rate for prices, site operating expenses, G&A, other revenue and terminal growth in the forecast. Underlying source: U.S. Bureau of Labor Statistics."
+    },
+    "wage_growth": {
+      "value": 0.035,
+      "source_type": "file",
+      "source": "Raymond James Industry Analysis (car_wash_insight).pdf, Dec 2025, p.10, 'CPI vs Wage Growth' chart, Hourly earnings (latest point, Nov 2025, y/y)",
+      "observation_date": "2025-11",
+      "note": "Used as the default growth rate for site labor in the forecast. Average hourly earnings of all private employees (BLS)."
     }
   },
   "expected_outputs": {
