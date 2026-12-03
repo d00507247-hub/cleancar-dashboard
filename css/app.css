@@ -169,7 +169,27 @@ tr.subtotal td { font-weight: 700; background: #fafbfc; }
 /* recommendations */
 .recs { border-left: 4px solid var(--brand); }
 .recs h3 { margin-bottom: 0.2rem; }
-.recs .note { margin-top: 0; }
-.recs-list { margin: 0.5rem 0 0; padding-left: 1.3rem; line-height: 1.5; font-size: 0.92rem; }
-.recs-list li { margin-bottom: 0.55rem; }
+.recs-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.recs-thesis { margin: 0.2rem 0 0.4rem; font-size: 0.95rem; font-weight: 600; }
+.recs-short { margin: 0.4rem 0 0; padding-left: 1.3rem; font-size: 0.9rem; line-height: 1.6; }
+.recs-impact { color: var(--muted); }
+.recs-impact::before { content: "· "; }
+.btn-primary { padding: 0.55rem 1rem; font: inherit; font-weight: 600; color: #fff; background: var(--brand); border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.btn-primary:hover { background: #094a8a; }
+.recs-table td { vertical-align: top; }
+.recs-table td:nth-child(2), .recs-table td:nth-child(3), .recs-table td:nth-child(5),
+.recs-table th:nth-child(2), .recs-table th:nth-child(3), .recs-table th:nth-child(5) { text-align: left; }
+.rec-link { font-weight: 600; text-decoration: none; }
+.rec-detail { scroll-margin-top: 1rem; }
+.rec-detail h3 { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.rec-detail h4 { margin: 0.75rem 0 0.4rem; font-size: 0.88rem; color: var(--brand); }
+.rec-detail p { line-height: 1.5; font-size: 0.92rem; }
+.rec-detail .kpis { margin: 0.75rem 0; }
 .rec-see { color: var(--muted); font-size: 0.82rem; }
+.prio { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.prio-first { background: #fdecea; color: var(--bad); }
+.prio-monitor, .prio-small { background: #eef1f5; color: var(--muted); }
+.prio-ongoing { background: var(--brand-soft); color: var(--brand); }
+.prio-quick-win { background: #e9f6ee; color: var(--good); }
+.prio-accounting-fix { background: #fff4e5; color: #8a5300; }
+tr.base-row td { font-weight: 700; background: #fafbfc; }

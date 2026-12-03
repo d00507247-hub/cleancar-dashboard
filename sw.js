@@ -1,7 +1,7 @@
 // Service worker: caches the app's own files so it installs and runs offline.
 // It only ever caches files from this site. The uploaded workbook is read in
 // the page with FileReader and never passes through here.
-const CACHE = "cleancar-v7";
+const CACHE = "cleancar-v8";
 const SHELL = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const SHELL = [
   "js/forecast.js",
   "js/forecastView.js",
   "js/benchmark.js",
+  "js/recommendations.js",
   "js/app.js",
   "data/market-inputs.json",
   "data/mcw-benchmark.json",

@@ -90,7 +90,7 @@ window.CC = window.CC || {};
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".tab").forEach((s) => (s.hidden = s.id !== `tab-${name}`));
     if (name === "benchmark" && state.model) CC.benchmark.render();   // picks up the latest forecast DCF
-    if (name === "overview" && state.model) renderRecs();             // picks up assumption changes made in other tabs
+    if ((name === "overview" || name === "recs") && state.model) CC.recs.render();   // picks up assumption changes made in other tabs
   }
 
   function renderAll() {
@@ -101,7 +101,7 @@ window.CC = window.CC || {};
     CC.forecastView.render();
     CC.benchmark.render();
     renderChecks();
-    renderRecs();   // last: it draws on every other tab's results
+    CC.recs.render();   // last: it draws on every other tab's results
   }
 
   // Current WACC and site tax rate from the Cost of Capital tab (used by other tabs).
@@ -112,7 +112,7 @@ window.CC = window.CC || {};
   }
 
   // Shared helpers for tabs that live in their own files (forecastView.js).
-  CC.ui = { state, chart: (id, cfg) => chart(id, cfg), kpi: (...a) => kpi(...a), currentWacc, COLORS };
+  CC.ui = { state, chart: (id, cfg) => chart(id, cfg), kpi: (...a) => kpi(...a), currentWacc, COLORS, showTab: (n) => showTab(n) };
 
   // ---------- shared bits ----------
   function chart(id, config) {
@@ -538,78 +538,6 @@ window.CC = window.CC || {};
         </tbody>
       </table>
       <p class="verdict ${r.aftertax >= 0 ? "good" : "bad"}">${r.aftertax >= 0 ? "Adopt" : "Reject"}: the proposal ${r.aftertax >= 0 ? "adds" : "costs"} ${fmt.usd(Math.abs(r.aftertax))} a year after tax and ${r.delta.ar <= 0 ? "frees" : "ties up"} ${fmt.usd(Math.abs(r.delta.ar))} in receivables.</p>`;
-  }
-
-  // ---------- recommendations (Overview) ----------
-  // Built live from the uploaded workbook and the current assumptions on the
-  // other tabs, so the code holds no client figures and next year's file
-  // produces its own recommendations. Each item appears only when the data supports it.
-  function renderRecs() {
-    const el = $("#recs");
-    if (!el || !state.model) return;
-    const model = state.model, { is, bs } = model;
-    const fr = CC.forecastView && CC.forecastView.result;
-    const x = state.inputs || {};
-    const wacc = currentWacc();
-    const nextFy = `FY${model.is.periods[1].fy + 1}`;
-    const items = [];
-    const see = (tab) => `<span class="rec-see">See ${tab}.</span>`;
-
-    // 1. Debt
-    if (fr && x.kd) {
-      const y1 = fr.years[1];
-      const debt = bs.debt[1];
-      const perPoint = 0.01 * debt;
-      if (y1.interest > y1.ebitda) {
-        const gap = y1.interest - y1.ebitda;
-        const breakEven = y1.ebitda / debt;
-        const debtCut = debt - y1.ebitda / x.kd;
-        items.push(`<strong>Refinance or restructure the site's debt first.</strong> Each percentage point off the ${fmt.pct(x.kd)} rate saves about ${fmt.usd(perPoint)} a year.
-          In ${nextFy} interest (${fmt.usd(y1.interest)}) exceeds EBITDA (${fmt.usd(y1.ebitda)}) by ${fmt.usd(gap)}; a rate of ${fmt.pct(breakEven)}, or about ${fmt.usdShort(debtCut)} less debt, would let EBITDA cover it. ${see("Benchmark and 5-Year Forecast")}`);
-      } else {
-        items.push(`<strong>Keep the debt under review.</strong> EBITDA covers ${nextFy} interest ${fmt.num(y1.ebitda / y1.interest, 2)} times; each percentage point off the ${fmt.pct(x.kd)} rate would save about ${fmt.usd(perPoint)} a year. ${see("5-Year Forecast")}`);
-      }
-    }
-
-    // 2. Members
-    const I = state.industry && state.industry.items;
-    if (fr && I) {
-      const per100 = fr.memberEconomics.ebitdaPer100;
-      const cy = model.months.filter((m) => m.period === 1);
-      const exitMembers = cy.length ? cy[cy.length - 1].sitePasses : is.unlimitedPasses[1];
-      const lostToCards = exitMembers * I.monthly_churn_card.value;
-      const y1 = fr.years[1];
-      const gap = y1.interest - y1.ebitda;
-      const closeGap = gap > 0 ? ` Closing the ${nextFy} interest gap through growth alone would take about ${fmt.num(gap / (per100 / 100))} more members (${fmt.pct(gap / (per100 / 100) / y1.members, 0)} above forecast), which is why debt comes first.` : "";
-      items.push(`<strong>Grow and keep members.</strong> Each 100 additional members adds about ${fmt.usd(per100)} of EBITDA a year.
-        At the industry's ${fmt.pct(I.monthly_churn_card.value)} monthly loss to declined cards, about ${fmt.num(lostToCards)} members a month leave this site that way; automatic card updating and decline follow-up keep them.${closeGap} ${see("Benchmark")}`);
-    }
-
-    // 3. Inventory, 4. Payables, 5. Fleet credit terms
-    if (state.mcw) {
-      const r = CC.wc.siteRatios(model, 1);
-      const m = CC.wc.mcwRatios(state.mcw);
-      const gap = CC.wc.benchmarkGaps(r, m);
-      if (gap.dio > 0) {
-        items.push(`<strong>Cut inventory.</strong> The site holds ${fmt.num(r.dio, 1)} days of inventory against ${fmt.num(m.dio, 1)} at MCW; matching MCW would free up to ${fmt.usd(gap.dio)} of cash. ${see("Working Capital")}`);
-      }
-      if (bs.payables[1] < 0) {
-        const adj = state.apDays != null
-          ? `At ${fmt.num(state.apDays, 1)} days of payables the cycle is ${fmt.num(r.dio + r.dso - state.apDays, 1)} days.`
-          : "Enter a realistic payables period under Adjusted payables to see the real cycle.";
-        items.push(`<strong>Fix how payables are allocated.</strong> Reported payables are ${fmt.usd(bs.payables[1])} most likely because bills are recorded at the store and payments in the corporate pool. That makes the cash conversion cycle look like ${fmt.num(r.ccc, 1)} days. ${adj} Allocating payables by each site's bills would show the real figure. ${see("Working Capital")}`);
-      }
-      if (r.dsoCredit != null && r.dsoCredit > 30 && wacc != null && x.siteTax != null) {
-        const c = CC.wc.creditPolicy({ sales0: r.creditSales, sales1: r.creditSales, dso0: r.dsoCredit, dso1: 30, v: r.cogs / r.sales,
-          bad0: 0, bad1: 0, disc: 0, discTaken: 0, k: wacc, tax: x.siteTax });
-        items.push(`<strong>Tighten fleet terms to net 30.</strong> Fleet customers take ${fmt.num(r.dsoCredit, 0)} days to pay; net 30 frees about ${fmt.usd(-c.delta.ar)} of receivables and adds about ${fmt.usd(c.aftertax)} a year after tax. Worth doing, but small. ${see("Working Capital")}`);
-      }
-    }
-
-    el.innerHTML = `
-      <h3>Recommendations</h3>
-      <p class="note">Calculated from this workbook and the current assumptions on the other tabs, in priority order.</p>
-      ${items.length ? `<ol class="recs-list">${items.map((t) => `<li>${t}</li>`).join("")}</ol>` : `<p class="note">Complete the Cost of Capital inputs to see recommendations.</p>`}`;
   }
 
   // ---------- data checks ----------

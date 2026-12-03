@@ -1,6 +1,6 @@
 # CleanCar Site Financial Dashboard
 
-A Progressive Web App that turns a CleanCar site workbook into a financial statement analysis dashboard: cost of capital, a 5-year forecast with an external-funds-needed plug, working capital management, and a benchmark against Mister Car Wash.
+A Progressive Web App that turns a CleanCar site workbook into a financial statement analysis dashboard: recommendations, cost of capital, a 5-year forecast with an external-funds-needed plug, working capital management, and a benchmark against Mister Car Wash.
 
 **Live app:** https://d00507247-hub.github.io/cleancar-dashboard/
 
@@ -26,7 +26,8 @@ Client financial statements are confidential, so the app is built to process the
 
 | Tab | What it shows | Method |
 |---|---|---|
-| **Overview** | Revenue, members, membership share, revenue per car, margins, net income; monthly cars and members for both years; income statement summary | EBITDA = net income + interest + depreciation + income tax |
+| **Overview** | Recommendations summary; revenue, members, membership share, revenue per car, margins, net income; monthly cars and members for both years; income statement summary | EBITDA = net income + interest + depreciation + income tax |
+| **Recommendations** | Five recommendations in priority order (debt, members, inventory, payables allocation, fleet terms), each with its dollar impact, supporting figures and the tab that backs it up; a short version with a button sits at the top of Overview | Calculated live from the uploaded workbook and the current assumptions on the other tabs; an item appears only when the data supports it, so next year's file produces its own list |
 | **Cost of Capital** | WACC with every step shown, editable inputs with sources, and a beta × market risk premium sensitivity table | Pure-play beta from Mister Car Wash: Hamada unlever at MCW's tax rate and market D/E, relever at the target structure and the site tax rate; CAPM cost of equity; site cost of debt = current-year interest ÷ average debt (no traded bond exists, so it stands in for yield to maturity) |
 | **5-Year Forecast** | Income statement, balance sheet and cash flow statement for five years beside base-year actuals; free cash flow; DCF value; debt ÷ EBITDA and interest coverage | Membership revenue = members × price per member × 12. Labor grows with wages; chemicals with revenue; site expenses and G&A with CPI. External funds needed (EFN) is the balancing plug, borrowed at the site cost of debt (a surplus is held as cash). Interest is on beginning balances, so there's no circular reference. FCF = EBIT(1 − T) + depreciation − capex − ΔNOWC. The terminal value uses steady-state FCF (capex = depreciation) and Gordon growth at CPI. |
 | **Working Capital** | DSO, DIO, DPO and cash conversion cycle for both years vs. MCW, cash freed by matching MCW, adjusted payables view, fleet credit-policy calculator | Year-end balances. Credit policy: change in contribution − carrying cost of receivables (at variable cost × WACC) − bad debts − discounts, after tax |
@@ -91,6 +92,7 @@ Requires Python 3 with `openpyxl`. The generated files contain client figures, s
 | `js/forecast.js` | 5-year three-statement model with EFN plug, FCF and DCF |
 | `js/forecastView.js` | Forecast tab: assumptions, statements and charts |
 | `js/benchmark.js` | Benchmark tab: ratios, membership metrics, valuation |
+| `js/recommendations.js` | Recommendations tab and the Overview summary |
 | `js/app.js` | File upload, tabs, Overview, Cost of Capital, Working Capital and Data Checks |
 | `js/format.js` | Number formatting |
 | `data/market-inputs.json` | Sourced cost of capital and inflation inputs |
