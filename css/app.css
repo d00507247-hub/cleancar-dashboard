@@ -165,3 +165,11 @@ tr.subtotal td { font-weight: 700; background: #fafbfc; }
 .bench-mem td:first-child { width: 42%; }
 .bench-mem td:nth-child(2) { font-weight: 600; }
 .sources { font-size: 0.8rem; color: var(--muted); line-height: 1.5; padding-left: 1.1rem; }
+
+/* recommendations */
+.recs { border-left: 4px solid var(--brand); }
+.recs h3 { margin-bottom: 0.2rem; }
+.recs .note { margin-top: 0; }
+.recs-list { margin: 0.5rem 0 0; padding-left: 1.3rem; line-height: 1.5; font-size: 0.92rem; }
+.recs-list li { margin-bottom: 0.55rem; }
+.rec-see { color: var(--muted); font-size: 0.82rem; }
